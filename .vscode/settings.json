@@ -57,4 +57,5 @@
         "dense": "cpp",
         "*.tcc": "cpp"
     },
+    "ROS2.distro": "noetic",
 }

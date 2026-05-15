@@ -35,7 +35,6 @@ class TrackAnythingPipeline:
             gdown.download(
                 "https://drive.google.com/file/d/1QoChMkTVxdYZ_eBlZhK2acq9KMQZccPJ/view",
                 output=str(aot_ckpt_path),
-                fuzzy=True,
             )
 
         self.threshold_args = {
