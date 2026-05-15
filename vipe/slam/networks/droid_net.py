@@ -537,7 +537,6 @@ class DroidNet(nn.Module):
             gdown.download(
                 "https://drive.google.com/file/d/1PpqVt1H4maBa_GbPJp4NwxRsd9jk-elh/view",
                 output=str(ckpt_path),
-                fuzzy=True,
             )
 
         state_dict = OrderedDict(
