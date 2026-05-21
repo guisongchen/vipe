@@ -168,3 +168,7 @@ vipe_results/
 /external/
 JIAHUI.md
 csrc/include/
+
+inputs/
+.github/
+.vscode/
