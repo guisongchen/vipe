@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Export ViPE results to Dyn-HaMR's canonical cameras.npz format.
+"""Export ViPE results to Dyn-HaMR's canonical cameras.json format.
 
 Matches the spec in docs/CAMERA_OUTPUT_REQUIREMENTS.md — a single file per sequence:
 
-    cameras.npz
-      ├── w2c      (N, 4, 4) float32   world-to-camera matrices
-      ├── intrins  (4,)     float32   [fx, fy, cx, cy] in pixels
-      ├── height   scalar   int       image height (pixels)
-      └── width    scalar   int       image width (pixels)
+    cameras.json
+      ├── num_frames  scalar     total frame count
+      ├── w2c         [N, 4, 4]  world-to-camera matrices
+      ├── intrins     [4]        [fx, fy, cx, cy] in pixels
+      ├── height      scalar     image height (pixels)
+      └── width       scalar     image width (pixels)
 """
 
 import argparse
+import json
 import logging
 from pathlib import Path
 
@@ -125,19 +127,21 @@ def export_sequence(
     output_path: Path, w2c: np.ndarray, intrins: np.ndarray, height: int, width: int
 ) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(
-        output_path,
-        w2c=w2c,
-        intrins=intrins,
-        height=np.int64(height),
-        width=np.int64(width),
-    )
+    data = {
+        "num_frames": len(w2c),
+        "intrins": intrins.tolist(),
+        "height": height,
+        "width": width,
+        "w2c": w2c.tolist(),
+    }
+    with open(output_path, "w") as f:
+        json.dump(data, f, indent=2)
     logger.info(f"  Exported: {output_path}")
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Export ViPE results to Dyn-HaMR canonical cameras.npz",
+        description="Export ViPE results to Dyn-HaMR canonical cameras.json",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument("vipe_dir", type=Path, help="ViPE results directory (e.g. vipe_results/)")
@@ -174,7 +178,7 @@ def main():
             continue
 
         w2c, intrins, height, width = result
-        export_sequence(output_dir / name / "cameras.npz", w2c, intrins, height, width)
+        export_sequence(output_dir / name / "cameras.json", w2c, intrins, height, width)
         passed += 1
 
     logger.info(f"\nDone: {passed} passed, {failed} failed")
