@@ -4,11 +4,11 @@
 Matches the spec in docs/CAMERA_OUTPUT_REQUIREMENTS.md — a single file per sequence:
 
     cameras.json
-      ├── num_frames  scalar     total frame count
-      ├── w2c         [N, 4, 4]  world-to-camera matrices
       ├── intrins     [4]        [fx, fy, cx, cy] in pixels
       ├── height      scalar     image height (pixels)
-      └── width       scalar     image width (pixels)
+      ├── width       scalar     image width (pixels)
+      ├── num_frames  scalar     total frame count
+      └── w2c         [N, 4, 4]  world-to-camera matrices
 """
 
 import argparse
@@ -128,10 +128,10 @@ def export_sequence(
 ) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     data = {
-        "num_frames": len(w2c),
         "intrins": intrins.tolist(),
         "height": height,
         "width": width,
+        "num_frames": len(w2c),
         "w2c": w2c.tolist(),
     }
     with open(output_path, "w") as f:
